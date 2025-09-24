@@ -1,0 +1,59 @@
+import React, { useState } from 'react'
+
+const Login = () => {
+
+    const [email,setEmail] = useState("");
+    const[password,setPassword] = useState("");
+    const[message,setMessage] = useState("");
+
+    const handleLogin = async (e) => {
+        e.preventDefault();
+        try{
+            const res = await fetch("http://localhost:8080/auth/signin",{
+                method:"POST",
+                headers:{"Content-type":"application/json"},
+                body: JSON.stringify({email,password}),
+                
+            });
+            const data = await res.json();
+            if(res.ok){
+                setMessage("Login Success! JWT: "+data.jwt);
+                localStorage.setItem("token",data.jwt);
+                localStorage.setItem("role",data.role)
+            }else{
+                setMessage(data.message || "Login Failed!");
+            }
+
+        }catch(err){
+            console.log(err);
+            setMessage("Error connecting to server");
+        }
+    }
+
+  return (
+    <div>
+        
+        <form onSubmit={handleLogin}>
+            <h1>Login</h1>
+            <input type="email"
+                placeholder='Email'
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+            />
+            <input type="password"
+                placeholder='Password'
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+            />
+            <button type='Submit'>
+                Login
+            </button>
+            {message && <p>{message}</p>}
+        </form>
+    </div>
+  )
+}
+
+export default Login
